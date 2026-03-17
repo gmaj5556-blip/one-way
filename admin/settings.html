@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONE WAY | الإعدادات</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../shared/css/variables.css">
+    <link rel="stylesheet" href="../shared/css/base.css">
+    <link rel="stylesheet" href="../shared/css/notifications.css">
+    <style>
+        .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: var(--space-xl); }
+        .settings-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); overflow: hidden; }
+        .settings-card-header { padding: var(--space-lg) var(--space-xl); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: var(--space-md); }
+        .settings-card-header i { font-size: 1.2rem; color: var(--primary-light); }
+        .settings-card-header h3 { font-size: var(--font-size-md); font-weight: 700; }
+        .settings-card-body { padding: var(--space-xl); }
+        .setting-item { display: flex; align-items: center; justify-content: space-between; padding: var(--space-md) 0; border-bottom: 1px solid var(--border-color); }
+        .setting-item:last-child { border-bottom: none; }
+        .setting-info h4 { font-size: var(--font-size-sm); font-weight: 600; margin-bottom: 2px; }
+        .setting-info p { font-size: var(--font-size-xs); color: var(--text-muted); }
+        .toggle-switch { position: relative; width: 48px; height: 26px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 26px; transition: var(--transition-normal); }
+        .toggle-slider::before { content: ''; position: absolute; height: 20px; width: 20px; right: 2px; bottom: 2px; background: var(--text-muted); border-radius: 50%; transition: var(--transition-normal); }
+        .toggle-switch input:checked + .toggle-slider { background: var(--primary); border-color: var(--primary); }
+        .toggle-switch input:checked + .toggle-slider::before { transform: translateX(-22px); background: white; }
+        .danger-zone { border-color: rgba(214, 48, 49, 0.3); }
+        .danger-zone .settings-card-header { border-bottom-color: rgba(214, 48, 49, 0.2); }
+        .danger-zone .settings-card-header i { color: var(--status-rejected); }
+    </style>
+</head>
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header"><div class="sidebar-logo">OW</div><div class="sidebar-brand"><h2>ONE WAY</h2><span>لوحة تحكم الأدمن</span></div></div>
+            <nav class="sidebar-nav">
+                <div class="nav-section"><span class="nav-section-title">الرئيسية</span><a href="dashboard.html" class="nav-link"><i class="fas fa-th-large"></i><span>لوحة التحكم</span></a><a href="orders.html" class="nav-link"><i class="fas fa-shopping-bag"></i><span>الطلبات</span></a></div>
+                <div class="nav-section"><span class="nav-section-title">الإدارة</span><a href="riders.html" class="nav-link"><i class="fas fa-motorcycle"></i><span>المندوبين</span></a><a href="merchants.html" class="nav-link"><i class="fas fa-store"></i><span>التجار</span></a></div>
+                <div class="nav-section"><span class="nav-section-title">التقارير</span><a href="reports.html" class="nav-link"><i class="fas fa-chart-bar"></i><span>التقارير</span></a><a href="settings.html" class="nav-link active"><i class="fas fa-cog"></i><span>الإعدادات</span></a></div>
+            </nav>
+            <div class="sidebar-footer"><div class="sidebar-user"><div class="sidebar-user-avatar">أم</div><div class="sidebar-user-info"><h4>أحمد المدير</h4><span>أدمن</span></div><button onclick="logout()" style="background:none;color:var(--text-muted);font-size:1.1rem;"><i class="fas fa-sign-out-alt"></i></button></div></div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-right"><button class="mobile-toggle" onclick="Utils.toggleSidebar()"><i class="fas fa-bars"></i></button><div class="header-title"><h1>الإعدادات</h1><span>إعدادات النظام</span></div></div>
+                <div class="header-left"><div class="header-actions"><div class="notification-bell" id="notificationBell"><button class="header-btn"><i class="fas fa-bell bell-icon"></i><span class="notification-count" id="notificationCount">0</span></button><div class="notification-dropdown" id="notificationDropdown"><div class="notification-dropdown-header"><h4>🔔 الإشعارات</h4><button onclick="NotificationSystem.markAllRead()">تحديد الكل كمقروء</button></div><div class="notification-list" id="notificationList"></div></div></div></div></div>
+            </header>
+
+            <div class="page-content">
+                <div class="settings-grid">
+                    <!-- Company Settings -->
+                    <div class="settings-card">
+                        <div class="settings-card-header"><i class="fas fa-building"></i><h3>إعدادات الشركة</h3></div>
+                        <div class="settings-card-body">
+                            <div class="form-group"><label>اسم الشركة</label><input type="text" class="form-control" id="companyName" value="ONE WAY"></div>
+                            <div class="form-group"><label>العملة</label><input type="text" class="form-control" id="currency" value="جنيه" readonly></div>
+                            <div class="form-group"><label>رسوم التوصيل الافتراضية</label><input type="number" class="form-control" id="defaultFee" value="25"></div>
+                            <div class="form-group"><label>أقصى مسافة توصيل (كم)</label><input type="number" class="form-control" id="maxDistance" value="30"></div>
+                            <button class="btn btn-primary" onclick="saveSettings()"><i class="fas fa-save"></i> حفظ الإعدادات</button>
+                        </div>
+                    </div>
+
+                    <!-- Notifications Settings -->
+                    <div class="settings-card">
+                        <div class="settings-card-header"><i class="fas fa-bell"></i><h3>إعدادات الإشعارات</h3></div>
+                        <div class="settings-card-body">
+                            <div class="setting-item">
+                                <div class="setting-info"><h4>صوت الإشعارات</h4><p>تشغيل صوت عند وصول إشعار جديد</p></div>
+                                <label class="toggle-switch"><input type="checkbox" id="soundEnabled" checked onchange="toggleSoundSetting()"><span class="toggle-slider"></span></label>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info"><h4>إشعارات الطلبات الجديدة</h4><p>استلام إشعار لكل طلب جديد</p></div>
+                                <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info"><h4>إشعارات التسليم</h4><p>استلام إشعار عند تسليم الطلب</p></div>
+                                <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info"><h4>تعيين تلقائي للمندوبين</h4><p>تعيين المندوب تلقائياً بناءً على الموقع</p></div>
+                                <label class="toggle-switch"><input type="checkbox" id="autoAssign"><span class="toggle-slider"></span></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Working Hours -->
+                    <div class="settings-card">
+                        <div class="settings-card-header"><i class="fas fa-clock"></i><h3>ساعات العمل</h3></div>
+                        <div class="settings-card-body">
+                            <div class="form-group"><label>بداية العمل</label><input type="time" class="form-control" id="workStart" value="08:00"></div>
+                            <div class="form-group"><label>نهاية العمل</label><input type="time" class="form-control" id="workEnd" value="00:00"></div>
+                            <button class="btn btn-primary" onclick="saveWorkingHours()"><i class="fas fa-save"></i> حفظ</button>
+                        </div>
+                    </div>
+
+                    <!-- Danger Zone -->
+                    <div class="settings-card danger-zone">
+                        <div class="settings-card-header"><i class="fas fa-exclamation-triangle"></i><h3>منطقة خطر</h3></div>
+                        <div class="settings-card-body">
+                            <div class="setting-item">
+                                <div class="setting-info"><h4>إعادة تعيين البيانات</h4><p>حذف كل البيانات وإرجاعها للأصل</p></div>
+                                <button class="btn btn-danger btn-sm" onclick="resetAllData()"><i class="fas fa-redo"></i> إعادة تعيين</button>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info"><h4>مسح كل الإشعارات</h4><p>حذف كل الإشعارات</p></div>
+                                <button class="btn btn-danger btn-sm" onclick="clearNotifications()"><i class="fas fa-trash"></i> مسح</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../shared/js/storage.js"></script>
+    <script src="../shared/js/toast.js"></script>
+    <script src="../shared/js/sounds.js"></script>
+    <script src="../shared/js/notifications.js"></script>
+    <script src="../shared/js/utils.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = OneWayDB.getCurrentUser();
+            if (!user || user.role !== 'admin') { window.location.href = '../index.html'; return; }
+            Utils.initPage('admin');
+            loadSettings();
+        });
+
+        function loadSettings() {
+            const settings = OneWayDB.get('oneway_settings') || {};
+            document.getElementById('companyName').value = settings.companyName || 'ONE WAY';
+            document.getElementById('defaultFee').value = settings.defaultDeliveryFee || 25;
+            document.getElementById('maxDistance').value = settings.maxDeliveryDistance || 30;
+            document.getElementById('autoAssign').checked = settings.autoAssign || false;
+            if (settings.workingHours) {
+                document.getElementById('workStart').value = settings.workingHours.start || '08:00';
+                document.getElementById('workEnd').value = settings.workingHours.end || '00:00';
+            }
+        }
+
+        async function saveSettings() {
+            await Utils.simulateDelay(500);
+            const settings = OneWayDB.get('oneway_settings') || {};
+            settings.companyName = document.getElementById('companyName').value;
+            settings.defaultDeliveryFee = parseInt(document.getElementById('defaultFee').value);
+            settings.maxDeliveryDistance = parseInt(document.getElementById('maxDistance').value);
+            settings.autoAssign = document.getElementById('autoAssign').checked;
+            OneWayDB.set('oneway_settings', settings);
+            Toast.success('تم الحفظ ✅', 'الإعدادات اتحفظت بنجاح');
+            Utils.showSuccessAnimation('تم! ✅', 'الإعدادات اتحفظت');
+        }
+
+        async function saveWorkingHours() {
+            await Utils.simulateDelay(300);
+            const settings = OneWayDB.get('oneway_settings') || {};
+            settings.workingHours = {
+                start: document.getElementById('workStart').value,
+                end: document.getElementById('workEnd').value
+            };
+            OneWayDB.set('oneway_settings', settings);
+            Toast.success('تم ✅', 'ساعات العمل اتحدثت');
+        }
+
+        function toggleSoundSetting() {
+            const enabled = SoundFX.toggle();
+            Toast.info(enabled ? 'الصوت شغال 🔊' : 'الصوت مقفول 🔇', '');
+        }
+
+        async function resetAllData() {
+            const confirmed = await Utils.showConfirm('إعادة تعيين كل البيانات؟', 'كل البيانات هتتمسح وترجع للأصل!', 'danger');
+            if (!confirmed) return;
+            OneWayDB.resetData();
+            Toast.info('تم', 'البيانات اترجعت للأصل');
+            setTimeout(() => location.reload(), 1000);
+        }
+
+        async function clearNotifications() {
+            const confirmed = await Utils.showConfirm('مسح الإشعارات؟', 'كل الإشعارات هتتمسح', 'warning');
+            if (!confirmed) return;
+            OneWayDB.set('oneway_notifications', []);
+            NotificationSystem.refresh();
+            Toast.success('تم', 'الإشعارات اتمسحت');
+        }
+
+        function logout() { OneWayDB.logout(); window.location.href = '../index.html'; }
+    </script>
+</body>
+</html>

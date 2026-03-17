@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ONE WAY - لوحة تحكم الأدمن">
+    <title>ONE WAY | لوحة التحكم</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../shared/css/variables.css">
+    <link rel="stylesheet" href="../shared/css/base.css">
+    <link rel="stylesheet" href="../shared/css/notifications.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">OW</div>
+                <div class="sidebar-brand">
+                    <h2>ONE WAY</h2>
+                    <span>لوحة تحكم الأدمن</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <span class="nav-section-title">الرئيسية</span>
+                    <a href="dashboard.html" class="nav-link active">
+                        <i class="fas fa-th-large"></i>
+                        <span>لوحة التحكم</span>
+                    </a>
+                    <a href="orders.html" class="nav-link">
+                        <i class="fas fa-shopping-bag"></i>
+                        <span>الطلبات</span>
+                        <span class="badge" id="pendingBadge">0</span>
+                    </a>
+                </div>
+                <div class="nav-section">
+                    <span class="nav-section-title">الإدارة</span>
+                    <a href="riders.html" class="nav-link">
+                        <i class="fas fa-motorcycle"></i>
+                        <span>المندوبين</span>
+                    </a>
+                    <a href="merchants.html" class="nav-link">
+                        <i class="fas fa-store"></i>
+                        <span>التجار</span>
+                    </a>
+                </div>
+                <div class="nav-section">
+                    <span class="nav-section-title">التقارير</span>
+                    <a href="reports.html" class="nav-link">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>التقارير</span>
+                    </a>
+                    <a href="settings.html" class="nav-link">
+                        <i class="fas fa-cog"></i>
+                        <span>الإعدادات</span>
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-user">
+                    <div class="sidebar-user-avatar">أم</div>
+                    <div class="sidebar-user-info">
+                        <h4 id="userName">أحمد المدير</h4>
+                        <span>أدمن</span>
+                    </div>
+                    <button onclick="logout()" style="background:none;color:var(--text-muted);font-size:1.1rem;" title="تسجيل الخروج">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-right">
+                    <button class="mobile-toggle" onclick="Utils.toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="header-title">
+                        <h1>لوحة التحكم</h1>
+                        <span id="currentDate"></span>
+                    </div>
+                </div>
+
+                <div class="header-left">
+                    <div class="header-search">
+                        <input type="text" placeholder="ابحث عن طلب، تاجر، مندوب..." id="globalSearch">
+                        <i class="fas fa-search"></i>
+                    </div>
+
+                    <div class="header-actions">
+                        <div class="notification-bell" id="notificationBell">
+                            <button class="header-btn">
+                                <i class="fas fa-bell bell-icon"></i>
+                                <span class="notification-count" id="notificationCount">0</span>
+                            </button>
+                            <div class="notification-dropdown" id="notificationDropdown">
+                                <div class="notification-dropdown-header">
+                                    <h4>🔔 الإشعارات</h4>
+                                    <button onclick="NotificationSystem.markAllRead()">تحديد الكل كمقروء</button>
+                                </div>
+                                <div class="notification-list" id="notificationList"></div>
+                            </div>
+                        </div>
+
+                        <button class="header-btn" id="soundToggle" title="الصوت" onclick="toggleSound()">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <!-- Stats Grid -->
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card" onclick="window.location.href='orders.html'">
+                        <div class="stat-icon purple"><i class="fas fa-shopping-bag"></i></div>
+                        <div class="stat-info">
+                            <h3 id="statTotalOrders">-</h3>
+                            <p>إجمالي الطلبات</p>
+                            <span class="stat-change up"><i class="fas fa-arrow-up"></i> 12% من الأمس</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon yellow"><i class="fas fa-clock"></i></div>
+                        <div class="stat-info">
+                            <h3 id="statPending">-</h3>
+                            <p>طلبات قيد الانتظار</p>
+                            <span class="stat-change down"><i class="fas fa-arrow-down"></i> 3% من الأمس</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon teal"><i class="fas fa-truck"></i></div>
+                        <div class="stat-info">
+                            <h3 id="statActive">-</h3>
+                            <p>طلبات نشطة</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+                        <div class="stat-info">
+                            <h3 id="statDelivered">-</h3>
+                            <p>تم التسليم</p>
+                            <span class="stat-change up"><i class="fas fa-arrow-up"></i> 8% من الأمس</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue"><i class="fas fa-wallet"></i></div>
+                        <div class="stat-info">
+                            <h3 id="statRevenue">-</h3>
+                            <p>إجمالي الإيرادات</p>
+                            <span class="stat-change up"><i class="fas fa-arrow-up"></i> 15%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card" onclick="window.location.href='riders.html'">
+                        <div class="stat-icon pink"><i class="fas fa-motorcycle"></i></div>
+                        <div class="stat-info">
+                            <h3 id="statRiders">-</h3>
+                            <p>المندوبين المتاحين</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grid Layout -->
+                <div class="dashboard-grid">
+                    <!-- Recent Orders -->
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>📦 آخر الطلبات</h3>
+                            <a href="orders.html" class="btn btn-secondary btn-sm">
+                                عرض الكل <i class="fas fa-arrow-left"></i>
+                            </a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>رقم الطلب</th>
+                                        <th>التاجر</th>
+                                        <th>العميل</th>
+                                        <th>المبلغ</th>
+                                        <th>الحالة</th>
+                                        <th>إجراء سريع</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentOrdersBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions & Riders -->
+                    <div class="dashboard-side">
+                        <!-- Quick Actions -->
+                        <div class="card quick-actions-card">
+                            <h3 style="margin-bottom:16px;">⚡ إجراءات سريعة</h3>
+                            <div class="quick-actions-grid">
+                                <button class="quick-action-btn" onclick="window.location.href='orders.html'">
+                                    <i class="fas fa-plus-circle"></i>
+                                    <span>الطلبات</span>
+                                </button>
+                                <button class="quick-action-btn" onclick="window.location.href='riders.html'">
+                                    <i class="fas fa-motorcycle"></i>
+                                    <span>المندوبين</span>
+                                </button>
+                                <button class="quick-action-btn" onclick="window.location.href='merchants.html'">
+                                    <i class="fas fa-store"></i>
+                                    <span>التجار</span>
+                                </button>
+                                <button class="quick-action-btn" onclick="window.location.href='reports.html'">
+                                    <i class="fas fa-chart-pie"></i>
+                                    <span>التقارير</span>
+                                </button>
+                                <button class="quick-action-btn" onclick="simulateNewOrder()">
+                                    <i class="fas fa-magic"></i>
+                                    <span>محاكاة طلب</span>
+                                </button>
+                                <button class="quick-action-btn" onclick="resetSystem()">
+                                    <i class="fas fa-redo"></i>
+                                    <span>إعادة تعيين</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Active Riders -->
+                        <div class="card">
+                            <h3 style="margin-bottom:16px;">🏍️ المندوبين النشطين</h3>
+                            <div id="activeRidersList"></div>
+                        </div>
+
+                        <!-- Order Distribution -->
+                        <div class="card">
+                            <h3 style="margin-bottom:16px;">📊 توزيع الطلبات</h3>
+                            <div id="orderDistribution"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../shared/js/storage.js"></script>
+    <script src="../shared/js/toast.js"></script>
+    <script src="../shared/js/sounds.js"></script>
+    <script src="../shared/js/notifications.js"></script>
+    <script src="../shared/js/utils.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

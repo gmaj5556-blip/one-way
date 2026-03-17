@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONE WAY | طلب توصيل جديد</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../shared/css/variables.css">
+    <link rel="stylesheet" href="../shared/css/base.css">
+    <link rel="stylesheet" href="../shared/css/notifications.css">
+    <style>
+        .order-form-container { max-width: 700px; margin: 0 auto; }
+        .form-header { text-align: center; margin-bottom: var(--space-2xl); }
+        .form-header h2 { font-size: var(--font-size-2xl); margin-bottom: var(--space-sm); }
+        .form-header p { color: var(--text-muted); }
+        .form-section { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: var(--space-xl); margin-bottom: var(--space-lg); }
+        .form-section h3 { font-size: var(--font-size-md); font-weight: 700; margin-bottom: var(--space-lg); color: var(--primary-light); display: flex; align-items: center; gap: var(--space-sm); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-lg); }
+        @media(max-width:600px) { .form-row { grid-template-columns: 1fr; } }
+        .submit-btn { width: 100%; padding: var(--space-lg); font-size: var(--font-size-lg); border-radius: var(--radius-lg); background: var(--primary-gradient); color: white; font-weight: 700; font-family: var(--font-family); cursor: pointer; border: none; transition: var(--transition-normal); display: flex; align-items: center; justify-content: center; gap: var(--space-md); }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-glow); }
+        .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    </style>
+</head>
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header"><div class="sidebar-logo" style="background:linear-gradient(135deg,#00CEC9,#81ECEC);">OW</div><div class="sidebar-brand"><h2>ONE WAY</h2><span>لوحة تحكم التاجر</span></div></div>
+            <nav class="sidebar-nav">
+                <div class="nav-section"><span class="nav-section-title">الرئيسية</span>
+                    <a href="dashboard.html" class="nav-link"><i class="fas fa-th-large"></i><span>لوحة التحكم</span></a>
+                    <a href="new-order.html" class="nav-link active"><i class="fas fa-plus-circle"></i><span>طلب جديد</span></a>
+                    <a href="orders.html" class="nav-link"><i class="fas fa-shopping-bag"></i><span>طلباتي</span></a>
+                    <a href="profile.html" class="nav-link"><i class="fas fa-user"></i><span>حسابي</span></a>
+                </div>
+            </nav>
+            <div class="sidebar-footer"><div class="sidebar-user"><div class="sidebar-user-avatar" style="background:linear-gradient(135deg,#00CEC9,#81ECEC);">مت</div><div class="sidebar-user-info"><h4>محمد التاجر</h4><span>تاجر</span></div><button onclick="logout()" style="background:none;color:var(--text-muted);font-size:1.1rem;"><i class="fas fa-sign-out-alt"></i></button></div></div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-right"><button class="mobile-toggle" onclick="Utils.toggleSidebar()"><i class="fas fa-bars"></i></button><div class="header-title"><h1>طلب توصيل جديد</h1><span>إنشاء طلب توصيل جديد</span></div></div>
+                <div class="header-left"><div class="header-actions"><div class="notification-bell" id="notificationBell"><button class="header-btn"><i class="fas fa-bell bell-icon"></i><span class="notification-count" id="notificationCount">0</span></button><div class="notification-dropdown" id="notificationDropdown"><div class="notification-dropdown-header"><h4>🔔 الإشعارات</h4><button onclick="NotificationSystem.markAllRead()">تحديد الكل كمقروء</button></div><div class="notification-list" id="notificationList"></div></div></div></div></div>
+            </header>
+
+            <div class="page-content">
+                <div class="order-form-container">
+                    <div class="form-header">
+                        <h2>📦 طلب توصيل جديد</h2>
+                        <p>املأ البيانات وابعت الطلب</p>
+                    </div>
+
+                    <form id="newOrderForm" onsubmit="return submitOrder(event)">
+                        <div class="form-section">
+                            <h3><i class="fas fa-user"></i> بيانات العميل</h3>
+                            <div class="form-row">
+                                <div class="form-group"><label>اسم العميل *</label><input type="text" class="form-control" id="customerName" placeholder="أحمد محمد" required></div>
+                                <div class="form-group"><label>رقم التليفون *</label><input type="tel" class="form-control" id="customerPhone" placeholder="01012345678" required></div>
+                            </div>
+                            <div class="form-group"><label>عنوان التوصيل *</label><textarea class="form-control" id="customerAddress" rows="2" placeholder="العنوان بالتفصيل..." required></textarea></div>
+                        </div>
+
+                        <div class="form-section">
+                            <h3><i class="fas fa-box"></i> بيانات الطلب</h3>
+                            <div class="form-row">
+                                <div class="form-group"><label>محتوى الطلب *</label><input type="text" class="form-control" id="orderItems" placeholder="مثال: 3 وجبات" required></div>
+                                <div class="form-group"><label>المبلغ الإجمالي (جنيه) *</label><input type="number" class="form-control" id="totalAmount" placeholder="150" required min="1"></div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>طريقة الدفع *</label>
+                                    <select class="form-control" id="paymentMethod" required>
+                                        <option value="">اختر طريقة الدفع</option>
+                                        <option value="كاش">💵 كاش</option>
+                                        <option value="فيزا">💳 فيزا</option>
+                                        <option value="محفظة إلكترونية">📱 محفظة إلكترونية</option>
+                                    </select>
+                                </div>
+                                <div class="form-group"><label>رسوم التوصيل (جنيه)</label><input type="number" class="form-control" id="deliveryFee" value="25" min="0"></div>
+                            </div>
+                            <div class="form-group"><label>ملاحظات إضافية</label><textarea class="form-control" id="orderNotes" rows="2" placeholder="أي ملاحظات للمندوب..."></textarea></div>
+                        </div>
+
+                        <button type="submit" class="submit-btn" id="submitBtn">
+                            <i class="fas fa-paper-plane"></i>
+                            <span>إرسال الطلب</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../shared/js/storage.js"></script>
+    <script src="../shared/js/toast.js"></script>
+    <script src="../shared/js/sounds.js"></script>
+    <script src="../shared/js/notifications.js"></script>
+    <script src="../shared/js/utils.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = OneWayDB.getCurrentUser();
+            if (!user || user.role !== 'merchant') { window.location.href = '../index.html'; return; }
+            Utils.initPage('merchant');
+        });
+
+        async function submitOrder(e) {
+            e.preventDefault();
+            const user = OneWayDB.getCurrentUser();
+            const merchant = OneWayDB.getMerchantById(user.merchantId);
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<div style="width:20px;height:20px;border:2px solid rgba(255,255,255,0.3);border-top:2px solid white;border-radius:50%;animation:spin 0.8s linear infinite;"></div> جاري الإرسال...';
+
+            await Utils.simulateDelay(1200);
+
+            const order = {
+                merchantId: user.merchantId,
+                merchantName: merchant ? merchant.name : 'تاجر',
+                customerName: document.getElementById('customerName').value,
+                customerPhone: document.getElementById('customerPhone').value,
+                customerAddress: document.getElementById('customerAddress').value,
+                pickupAddress: merchant ? merchant.address : '',
+                items: document.getElementById('orderItems').value,
+                totalAmount: parseInt(document.getElementById('totalAmount').value),
+                deliveryFee: parseInt(document.getElementById('deliveryFee').value) || 25,
+                paymentMethod: document.getElementById('paymentMethod').value,
+                notes: document.getElementById('orderNotes').value,
+                status: 'pending',
+                statusHistory: [{ status: 'pending', timestamp: new Date().toISOString() }]
+            };
+
+            OneWayDB.saveOrder(order);
+
+            // Notify admin
+            NotificationSystem.push('order', 'طلب جديد! 📦', `طلب جديد من ${order.merchantName} - ${order.customerName}`, 'admin');
+            NotificationSystem.push('order', 'تم إرسال الطلب ✅', `طلبك اتبعت بنجاح وقيد المراجعة`, 'merchant');
+
+            SoundFX.playNotification('new-order');
+            Utils.showSuccessAnimation('تم إرسال الطلب! 🎉', 'طلبك قيد المراجعة');
+            Toast.success('تمام! 🚀', 'الطلب اتبعت بنجاح');
+
+            // Reset form
+            document.getElementById('newOrderForm').reset();
+            document.getElementById('deliveryFee').value = 25;
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-paper-plane"></i><span>إرسال الطلب</span>';
+
+            return false;
+        }
+
+        function logout() { OneWayDB.logout(); window.location.href = '../index.html'; }
+    </script>
+</body>
+</html>

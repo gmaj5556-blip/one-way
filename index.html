@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ONE WAY - منصة التوصيل المصرية | دخول النظام">
+    <title>ONE WAY | تسجيل الدخول</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="shared/css/variables.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap');
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            min-height: 100vh;
+            background: #0F0F1A;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-animation .circle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(108, 92, 231, 0.15) 0%, transparent 70%);
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .bg-animation .circle:nth-child(1) { width: 500px; height: 500px; top: -100px; right: -100px; animation-delay: 0s; }
+        .bg-animation .circle:nth-child(2) { width: 400px; height: 400px; bottom: -50px; left: -80px; animation-delay: -5s; background: radial-gradient(circle, rgba(0, 206, 201, 0.1) 0%, transparent 70%); }
+        .bg-animation .circle:nth-child(3) { width: 300px; height: 300px; top: 50%; left: 50%; animation-delay: -10s; background: radial-gradient(circle, rgba(253, 121, 168, 0.08) 0%, transparent 70%); }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(30px, -30px) scale(1.05); }
+            50% { transform: translate(-20px, 20px) scale(0.95); }
+            75% { transform: translate(15px, 10px) scale(1.02); }
+        }
+
+        /* Grid overlay */
+        .grid-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(108, 92, 231, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(108, 92, 231, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: 1;
+        }
+
+        .login-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 460px;
+            padding: 20px;
+            max-height: 100vh;
+            overflow-y: auto;
+        }
+
+        .login-card {
+            background: rgba(22, 33, 62, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .login-header { text-align: center; margin-bottom: 30px; }
+
+        .login-logo {
+            width: 70px; height: 70px;
+            background: linear-gradient(135deg, #6C5CE7 0%, #A29BFE 100%);
+            border-radius: 18px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 15px; font-size: 1.8rem; font-weight: 900; color: white;
+            box-shadow: 0 8px 30px rgba(108, 92, 231, 0.4);
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes logoPulse {
+            0%, 100% { box-shadow: 0 8px 30px rgba(108, 92, 231, 0.4); }
+            50% { box-shadow: 0 8px 50px rgba(108, 92, 231, 0.6); }
+        }
+
+        .login-header h1 { font-size: 1.6rem; font-weight: 800; color: #FFFFFF; margin-bottom: 4px; }
+        .login-header p { color: #B2BEC3; font-size: 0.85rem; }
+
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: #B2BEC3; margin-bottom: 8px; }
+        .input-wrapper { position: relative; }
+        .input-wrapper i { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #636E72; font-size: 1rem; transition: 0.3s; }
+        .input-wrapper input {
+            width: 100%; background: rgba(26, 26, 46, 0.8); border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px; padding: 14px 48px 14px 16px; color: #FFFFFF; font-family: 'Cairo', sans-serif;
+            font-size: 0.95rem; transition: 0.3s; direction: rtl;
+        }
+
+        .input-wrapper input:focus { border-color: #6C5CE7; box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.15); outline: none; }
+        .input-wrapper input:focus + i { color: #6C5CE7; }
+        .input-wrapper input::placeholder { color: #636E72; }
+
+        .login-btn {
+            width: 100%; background: linear-gradient(135deg, #6C5CE7 0%, #A29BFE 100%); color: white;
+            border: none; border-radius: 12px; padding: 16px; font-family: 'Cairo', sans-serif; font-size: 1rem;
+            font-weight: 700; cursor: pointer; transition: 0.3s; display: flex; align-items: center;
+            justify-content: center; gap: 10px; margin-top: 24px; position: relative; overflow: hidden;
+        }
+
+        .login-btn::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent); transition: 0.5s;
+        }
+        .login-btn:hover::before { left: 100%; }
+        .login-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(108, 92, 231, 0.4); }
+        .login-btn:active { transform: translateY(0); }
+        .login-btn.loading { pointer-events: none; opacity: 0.8; }
+
+        .login-btn .spinner { display: none; width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.3); border-top: 2px solid white; border-radius: 50%; animation: spin 0.8s linear infinite; }
+        .login-btn.loading .spinner { display: block; }
+        .login-btn.loading .btn-text { display: none; }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .error-message {
+            background: rgba(214, 48, 49, 0.1); border: 1px solid rgba(214, 48, 49, 0.2); color: #D63031;
+            padding: 10px 14px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 16px; display: none;
+            align-items: center; gap: 8px; animation: fadeIn 0.3s ease;
+        }
+        .error-message.show { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Demo Accounts Area */
+        .demo-accounts { margin-top: 24px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.08); }
+        .demo-accounts h4 { font-size: 0.8rem; color: #636E72; text-align: center; margin-bottom: 12px; }
+        
+        .demo-scroll-area { max-height: 180px; overflow-y: auto; padding-right: 5px; }
+        .demo-scroll-area::-webkit-scrollbar { width: 4px; }
+        .demo-scroll-area::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+
+        .demo-account {
+            display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+            background: rgba(108, 92, 231, 0.05); border: 1px solid rgba(108, 92, 231, 0.1);
+            border-radius: 10px; margin-bottom: 8px; cursor: pointer; transition: 0.3s;
+        }
+        .demo-account:hover { background: rgba(108, 92, 231, 0.12); border-color: rgba(108, 92, 231, 0.3); transform: translateX(-4px); }
+        .demo-account .demo-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; }
+        .demo-account .demo-icon.admin { background: rgba(108, 92, 231, 0.2); color: #A29BFE; }
+        .demo-account .demo-icon.merchant { background: rgba(0, 206, 201, 0.2); color: #00CEC9; }
+        .demo-account .demo-icon.rider { background: rgba(253, 121, 168, 0.2); color: #FD79A8; }
+        .demo-account .demo-info { flex: 1; }
+        .demo-account .demo-info h5 { font-size: 0.85rem; font-weight: 600; color: #FFFFFF; }
+        .demo-account .demo-info span { font-size: 0.75rem; color: #636E72; }
+
+        .footer-text { text-align: center; margin-top: 20px; font-size: 0.75rem; color: #636E72; }
+        .footer-text span { color: #6C5CE7; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"><div class="circle"></div><div class="circle"></div><div class="circle"></div></div>
+    <div class="grid-overlay"></div>
+
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo">OW</div>
+                <h1>ONE WAY</h1>
+                <p>منصة التوصيل المصرية 🚀</p>
+            </div>
+
+            <div class="error-message" id="errorMsg">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="errorText"></span>
+            </div>
+
+            <form id="loginForm" onsubmit="return handleLogin(event)">
+                <div class="form-group">
+                    <label>👤 اسم المستخدم</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="loginUsername" placeholder="مثال: omar01" required autocomplete="username">
+                        <i class="fas fa-user"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>🔒 كلمة المرور</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="loginPassword" placeholder="••••••" required autocomplete="current-password">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                </div>
+
+                <button type="submit" class="login-btn" id="loginBtn">
+                    <span class="btn-text">تسجيل الدخول</span>
+                    <div class="spinner"></div>
+                </button>
+            </form>
+
+            <div class="demo-accounts">
+                <h4>⚡ حسابات تجريبية - اضغط للدخول السريع</h4>
+                <div class="demo-scroll-area" id="demoAccountsList">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <p class="footer-text">صنع بـ ❤️ في مصر | <span>ONE WAY</span> © 2026</p>
+        </div>
+    </div>
+
+    <!-- System Requirements -->
+    <script src="shared/js/storage.js"></script>
+    <script src="shared/js/data-seed.js"></script>
+    <script src="shared/js/auth.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if already logged in
+            if (Auth.isLoggedIn()) {
+                window.location.href = Auth.getRedirectUrl(Auth.getCurrentUser());
+                return;
+            }
+
+            // Render Demo Accounts
+            const users = OneWayDB.getUsers();
+            
+            // Collect just a few for display
+            const admins = users.filter(u => u.role === 'admin').slice(0, 1);
+            const merchants = users.filter(u => u.role === 'merchant').slice(0, 2);
+            const riders = users.filter(u => u.role === 'rider').slice(0, 2);
+            
+            const demoAccounts = [...admins, ...merchants, ...riders];
+            const listEl = document.getElementById('demoAccountsList');
+            
+            const icons = { 'admin': 'shield-alt', 'merchant': 'store', 'rider': 'motorcycle' };
+            const names = { 'admin': 'أدمن', 'merchant': 'تاجر / فرع', 'rider': 'مندوب' };
+
+            listEl.innerHTML = demoAccounts.map(user => `
+                <div class="demo-account" onclick="quickLogin('${user.username}', '${user.password}')">
+                    <div class="demo-icon ${user.role}"><i class="fas fa-${icons[user.role]}"></i></div>
+                    <div class="demo-info">
+                        <h5>${user.name} <span style="color:var(--text-muted);font-weight:normal;font-size:0.7rem;">(${names[user.role]})</span></h5>
+                        <span dir="ltr">@${user.username}</span>
+                    </div>
+                    <i class="fas fa-arrow-left" style="color:#636E72;font-size:0.8rem;"></i>
+                </div>
+            `).join('');
+        });
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            const loginBtn = document.getElementById('loginBtn');
+            loginBtn.classList.add('loading');
+
+            // Simulate delay for realism
+            setTimeout(() => {
+                const response = Auth.login(username, password);
+                
+                if (response.success) {
+                    window.location.href = Auth.getRedirectUrl(response.user);
+                } else {
+                    loginBtn.classList.remove('loading');
+                    showError(response.message || 'البيانات غلط أو الحساب غير موجود');
+                }
+            }, 600);
+
+            return false;
+        }
+
+        function quickLogin(username, password) {
+            document.getElementById('loginUsername').value = username;
+            document.getElementById('loginPassword').value = password;
+            document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+        }
+
+        function showError(msg) {
+            const errorEl = document.getElementById('errorMsg');
+            document.getElementById('errorText').textContent = msg;
+            errorEl.classList.add('show');
+            setTimeout(() => errorEl.classList.remove('show'), 4000);
+        }
+    </script>
+</body>
+</html>

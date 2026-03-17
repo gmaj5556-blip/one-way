@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONE WAY | لوحة تحكم التاجر</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../shared/css/variables.css">
+    <link rel="stylesheet" href="../shared/css/base.css">
+    <link rel="stylesheet" href="../shared/css/notifications.css">
+    <style>
+        .merchant-hero { background: linear-gradient(135deg, rgba(108,92,231,0.15) 0%, rgba(0,206,201,0.1) 100%); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: var(--space-2xl); margin-bottom: var(--space-xl); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-lg); }
+        .merchant-hero-info h2 { font-size: var(--font-size-2xl); margin-bottom: var(--space-xs); }
+        .merchant-hero-info p { color: var(--text-secondary); }
+        .new-order-btn { padding: var(--space-md) var(--space-2xl); font-size: var(--font-size-md); border-radius: var(--radius-lg); background: var(--primary-gradient); color: white; font-weight: 700; font-family: var(--font-family); cursor: pointer; transition: var(--transition-normal); border: none; display: flex; align-items: center; gap: var(--space-md); }
+        .new-order-btn:hover { transform: translateY(-3px); box-shadow: var(--shadow-glow); }
+        .dashboard-cards { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xl); }
+        @media(max-width:768px) { .dashboard-cards { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header"><div class="sidebar-logo" style="background:linear-gradient(135deg,#00CEC9,#81ECEC);">OW</div><div class="sidebar-brand"><h2>ONE WAY</h2><span>لوحة تحكم التاجر</span></div></div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <span class="nav-section-title">الرئيسية</span>
+                    <a href="dashboard.html" class="nav-link active"><i class="fas fa-th-large"></i><span>لوحة التحكم</span></a>
+                    <a href="new-order.html" class="nav-link"><i class="fas fa-plus-circle"></i><span>طلب جديد</span></a>
+                    <a href="orders.html" class="nav-link"><i class="fas fa-shopping-bag"></i><span>طلباتي</span></a>
+                    <a href="profile.html" class="nav-link"><i class="fas fa-user"></i><span>حسابي</span></a>
+                </div>
+            </nav>
+            <div class="sidebar-footer"><div class="sidebar-user"><div class="sidebar-user-avatar" style="background:linear-gradient(135deg,#00CEC9,#81ECEC);">مت</div><div class="sidebar-user-info"><h4 id="userName">محمد التاجر</h4><span>تاجر</span></div><button onclick="logout()" style="background:none;color:var(--text-muted);font-size:1.1rem;"><i class="fas fa-sign-out-alt"></i></button></div></div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-right"><button class="mobile-toggle" onclick="Utils.toggleSidebar()"><i class="fas fa-bars"></i></button><div class="header-title"><h1>مرحباً يا تاجر! 👋</h1><span id="currentDate"></span></div></div>
+                <div class="header-left"><div class="header-actions"><div class="notification-bell" id="notificationBell"><button class="header-btn"><i class="fas fa-bell bell-icon"></i><span class="notification-count" id="notificationCount">0</span></button><div class="notification-dropdown" id="notificationDropdown"><div class="notification-dropdown-header"><h4>🔔 الإشعارات</h4><button onclick="NotificationSystem.markAllRead()">تحديد الكل كمقروء</button></div><div class="notification-list" id="notificationList"></div></div></div></div></div>
+            </header>
+
+            <div class="page-content">
+                <div class="merchant-hero">
+                    <div class="merchant-hero-info">
+                        <h2 id="merchantName">مطعم الشيف</h2>
+                        <p>إدارة طلباتك وتتبع التوصيلات من مكان واحد</p>
+                    </div>
+                    <button class="new-order-btn" onclick="window.location.href='new-order.html'">
+                        <i class="fas fa-plus-circle"></i> طلب توصيل جديد
+                    </button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-icon purple"><i class="fas fa-shopping-bag"></i></div><div class="stat-info"><h3 id="totalOrders">0</h3><p>إجمالي طلباتي</p></div></div>
+                    <div class="stat-card"><div class="stat-icon yellow"><i class="fas fa-clock"></i></div><div class="stat-info"><h3 id="pendingOrders">0</h3><p>قيد الانتظار</p></div></div>
+                    <div class="stat-card"><div class="stat-icon teal"><i class="fas fa-truck"></i></div><div class="stat-info"><h3 id="activeOrders">0</h3><p>جاري التوصيل</p></div></div>
+                    <div class="stat-card"><div class="stat-icon green"><i class="fas fa-check-circle"></i></div><div class="stat-info"><h3 id="deliveredOrders">0</h3><p>تم التسليم</p></div></div>
+                </div>
+
+                <div class="dashboard-cards">
+                    <!-- Recent Orders -->
+                    <div class="table-container">
+                        <div class="table-header"><h3>📦 آخر طلباتي</h3><a href="orders.html" class="btn btn-secondary btn-sm">عرض الكل <i class="fas fa-arrow-left"></i></a></div>
+                        <table class="data-table">
+                            <thead><tr><th>الطلب</th><th>العميل</th><th>المبلغ</th><th>الحالة</th></tr></thead>
+                            <tbody id="recentOrders"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="card" style="padding:var(--space-xl);">
+                        <h3 style="margin-bottom:var(--space-lg);">📊 إحصائيات سريعة</h3>
+                        <div id="quickStats"></div>
+                        <div style="margin-top:var(--space-xl);text-align:center;">
+                            <button class="btn btn-primary btn-lg" onclick="window.location.href='new-order.html'" style="width:100%;">
+                                <i class="fas fa-plus"></i> إنشاء طلب جديد
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../shared/js/storage.js"></script>
+    <script src="../shared/js/toast.js"></script>
+    <script src="../shared/js/sounds.js"></script>
+    <script src="../shared/js/notifications.js"></script>
+    <script src="../shared/js/utils.js"></script>
+    <script>
+        let currentMerchant = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = OneWayDB.getCurrentUser();
+            if (!user || user.role !== 'merchant') { window.location.href = '../index.html'; return; }
+            
+            currentMerchant = OneWayDB.getMerchantById(user.merchantId);
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('merchantName').textContent = currentMerchant ? currentMerchant.name : 'تاجر';
+            document.getElementById('currentDate').textContent = new Date().toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+            Utils.initPage('merchant');
+            loadDashboard();
+        });
+
+        function loadDashboard() {
+            const user = OneWayDB.getCurrentUser();
+            const orders = OneWayDB.getOrdersByMerchant(user.merchantId);
+            const activeStatuses = ['assigned', 'accepted', 'on-way', 'picked-up', 'delivering'];
+
+            document.getElementById('totalOrders').textContent = orders.length;
+            document.getElementById('pendingOrders').textContent = orders.filter(o => o.status === 'pending').length;
+            document.getElementById('activeOrders').textContent = orders.filter(o => activeStatuses.includes(o.status)).length;
+            document.getElementById('deliveredOrders').textContent = orders.filter(o => o.status === 'delivered').length;
+
+            // Recent orders
+            const recent = orders.slice(0, 6);
+            document.getElementById('recentOrders').innerHTML = recent.length === 0 ?
+                '<tr><td colspan="4"><div class="empty-state"><i class="fas fa-inbox"></i><h3>مفيش طلبات لسه</h3><p>اعمل أول طلب توصيل</p></div></td></tr>' :
+                recent.map(o => `
+                    <tr>
+                        <td><strong style="color:var(--primary-light);">${o.id}</strong></td>
+                        <td>${o.customerName}</td>
+                        <td>${Utils.formatCurrency(o.totalAmount)}</td>
+                        <td>${Utils.statusBadge(o.status)}</td>
+                    </tr>
+                `).join('');
+
+            // Quick stats
+            const totalRev = orders.filter(o => o.status === 'delivered').reduce((s, o) => s + o.totalAmount, 0);
+            const cancelled = orders.filter(o => ['cancelled', 'rejected'].includes(o.status)).length;
+            document.getElementById('quickStats').innerHTML = `
+                <div style="display:flex;flex-direction:column;gap:12px;">
+                    <div style="display:flex;justify-content:space-between;padding:12px;background:var(--bg-input);border-radius:10px;">
+                        <span style="color:var(--text-secondary);">💰 إجمالي المبيعات</span>
+                        <strong style="color:#00B894;">${Utils.formatCurrency(totalRev)}</strong>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;padding:12px;background:var(--bg-input);border-radius:10px;">
+                        <span style="color:var(--text-secondary);">❌ طلبات ملغية</span>
+                        <strong style="color:#D63031;">${cancelled}</strong>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;padding:12px;background:var(--bg-input);border-radius:10px;">
+                        <span style="color:var(--text-secondary);">⭐ التقييم</span>
+                        <strong style="color:var(--accent-light);">${currentMerchant ? currentMerchant.rating : '-'}</strong>
+                    </div>
+                </div>
+            `;
+        }
+
+        function logout() { OneWayDB.logout(); window.location.href = '../index.html'; }
+    </script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+/* ===== ONE WAY Design System ===== */
+:root {
+    /* Primary Colors */
+    --primary: #6C5CE7;
+    --primary-light: #A29BFE;
+    --primary-dark: #5A4BD1;
+    --primary-gradient: linear-gradient(135deg, #6C5CE7 0%, #A29BFE 100%);
+
+    /* Secondary Colors */
+    --secondary: #00CEC9;
+    --secondary-light: #81ECEC;
+    --secondary-dark: #00B5AD;
+
+    /* Accent Colors */
+    --accent: #FD79A8;
+    --accent-light: #FDCB6E;
+    --accent-dark: #E84393;
+
+    /* Status Colors */
+    --status-pending: #FDCB6E;
+    --status-pending-bg: rgba(253, 203, 110, 0.15);
+    --status-approved: #6C5CE7;
+    --status-approved-bg: rgba(108, 92, 231, 0.15);
+    --status-assigned: #00CEC9;
+    --status-assigned-bg: rgba(0, 206, 201, 0.15);
+    --status-accepted: #0984E3;
+    --status-accepted-bg: rgba(9, 132, 227, 0.15);
+    --status-on-way: #E17055;
+    --status-on-way-bg: rgba(225, 112, 85, 0.15);
+    --status-picked-up: #00B894;
+    --status-picked-up-bg: rgba(0, 184, 148, 0.15);
+    --status-delivering: #F39C12;
+    --status-delivering-bg: rgba(243, 156, 18, 0.15);
+    --status-delivered: #00B894;
+    --status-delivered-bg: rgba(0, 184, 148, 0.15);
+    --status-rejected: #D63031;
+    --status-rejected-bg: rgba(214, 48, 49, 0.15);
+    --status-cancelled: #636E72;
+    --status-cancelled-bg: rgba(99, 110, 114, 0.15);
+    --status-failed: #E84393;
+    --status-failed-bg: rgba(232, 67, 147, 0.15);
+
+    /* Background Colors */
+    --bg-primary: #0F0F1A;
+    --bg-secondary: #1A1A2E;
+    --bg-card: #16213E;
+    --bg-card-hover: #1B2845;
+    --bg-input: #1A1A2E;
+    --bg-sidebar: #0A0A15;
+    --bg-modal: rgba(0, 0, 0, 0.7);
+
+    /* Text Colors */
+    --text-primary: #FFFFFF;
+    --text-secondary: #B2BEC3;
+    --text-muted: #636E72;
+    --text-accent: #DFE6E9;
+
+    /* Border */
+    --border-color: rgba(255, 255, 255, 0.08);
+    --border-light: rgba(255, 255, 255, 0.15);
+
+    /* Shadows */
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.4);
+    --shadow-glow: 0 0 20px rgba(108, 92, 231, 0.3);
+
+    /* Spacing */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+    --space-2xl: 48px;
+
+    /* Border Radius */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --radius-full: 50%;
+
+    /* Transitions */
+    --transition-fast: 0.15s ease;
+    --transition-normal: 0.3s ease;
+    --transition-slow: 0.5s ease;
+
+    /* Font */
+    --font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+    --font-size-xs: 0.75rem;
+    --font-size-sm: 0.85rem;
+    --font-size-md: 1rem;
+    --font-size-lg: 1.15rem;
+    --font-size-xl: 1.35rem;
+    --font-size-2xl: 1.75rem;
+    --font-size-3xl: 2.25rem;
+
+    /* Sidebar */
+    --sidebar-width: 260px;
+    --sidebar-collapsed: 70px;
+    --header-height: 65px;
+}

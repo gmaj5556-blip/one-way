@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONE WAY | حسابي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../shared/css/variables.css">
+    <link rel="stylesheet" href="../shared/css/base.css">
+    <link rel="stylesheet" href="../shared/css/notifications.css">
+    <style>
+        .profile-container { max-width: 600px; margin: 0 auto; }
+        .profile-header { text-align: center; margin-bottom: var(--space-2xl); }
+        .profile-avatar { width: 100px; height: 100px; border-radius: var(--radius-full); background: linear-gradient(135deg, #FD79A8, #A29BFE); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: 800; color: white; margin: 0 auto var(--space-lg); box-shadow: 0 8px 30px rgba(253,121,168,0.3); }
+        .profile-header h2 { font-size: var(--font-size-2xl); margin-bottom: var(--space-xs); }
+        .profile-header p { color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header"><div class="sidebar-logo" style="background:linear-gradient(135deg,#FD79A8,#A29BFE);">OW</div><div class="sidebar-brand"><h2>ONE WAY</h2><span>لوحة تحكم المندوب</span></div></div>
+            <nav class="sidebar-nav">
+                <div class="nav-section"><span class="nav-section-title">الرئيسية</span>
+                    <a href="dashboard.html" class="nav-link"><i class="fas fa-th-large"></i><span>لوحة التحكم</span></a>
+                    <a href="deliveries.html" class="nav-link"><i class="fas fa-truck"></i><span>توصيلاتي</span></a>
+                    <a href="profile.html" class="nav-link active"><i class="fas fa-user"></i><span>حسابي</span></a>
+                </div>
+            </nav>
+            <div class="sidebar-footer"><div class="sidebar-user"><div class="sidebar-user-avatar" style="background:linear-gradient(135deg,#FD79A8,#A29BFE);">عم</div><div class="sidebar-user-info"><h4>عمر المندوب</h4><span>مندوب</span></div><button onclick="logout()" style="background:none;color:var(--text-muted);font-size:1.1rem;"><i class="fas fa-sign-out-alt"></i></button></div></div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-right"><button class="mobile-toggle" onclick="Utils.toggleSidebar()"><i class="fas fa-bars"></i></button><div class="header-title"><h1>حسابي</h1><span>بيانات المندوب</span></div></div>
+                <div class="header-left"><div class="header-actions"><div class="notification-bell" id="notificationBell"><button class="header-btn"><i class="fas fa-bell bell-icon"></i><span class="notification-count" id="notificationCount">0</span></button><div class="notification-dropdown" id="notificationDropdown"><div class="notification-dropdown-header"><h4>🔔 الإشعارات</h4><button onclick="NotificationSystem.markAllRead()">تحديد الكل كمقروء</button></div><div class="notification-list" id="notificationList"></div></div></div></div></div>
+            </header>
+
+            <div class="page-content">
+                <div class="profile-container">
+                    <div class="profile-header">
+                        <div class="profile-avatar" id="profileInitial">ع</div>
+                        <h2 id="profileName">عمر المندوب</h2>
+                        <p id="profileVehicle">موتوسيكل • المعادي</p>
+                    </div>
+
+                    <div class="card" style="padding:var(--space-xl);margin-bottom:var(--space-lg);">
+                        <h3 style="margin-bottom:var(--space-lg);color:var(--primary-light);"><i class="fas fa-id-card"></i> بياناتي</h3>
+                        <div class="form-group"><label>الاسم</label><input type="text" class="form-control" id="riderNameInput" readonly></div>
+                        <div class="form-group"><label>التليفون</label><input type="text" class="form-control" id="phone" readonly></div>
+                        <div class="form-group"><label>المنطقة</label><input type="text" class="form-control" id="area" readonly></div>
+                        <div class="form-group"><label>نوع المركبة</label><input type="text" class="form-control" id="vehicle" readonly></div>
+                        <div class="form-group"><label>تاريخ الانضمام</label><input type="text" class="form-control" id="joinDate" readonly></div>
+                    </div>
+
+                    <div class="card" style="padding:var(--space-xl);">
+                        <h3 style="margin-bottom:var(--space-lg);color:var(--primary-light);"><i class="fas fa-chart-bar"></i> إحصائياتي</h3>
+                        <div id="riderStats"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../shared/js/storage.js"></script>
+    <script src="../shared/js/toast.js"></script>
+    <script src="../shared/js/sounds.js"></script>
+    <script src="../shared/js/notifications.js"></script>
+    <script src="../shared/js/utils.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = OneWayDB.getCurrentUser();
+            if (!user || user.role !== 'rider') { window.location.href = '../index.html'; return; }
+            Utils.initPage('rider');
+
+            const rider = OneWayDB.getRiderById(user.riderId);
+            if (rider) {
+                document.getElementById('profileName').textContent = rider.name;
+                document.getElementById('profileInitial').textContent = rider.name.charAt(0);
+                document.getElementById('profileVehicle').textContent = `${rider.vehicle} • ${rider.area}`;
+                document.getElementById('riderNameInput').value = rider.name;
+                document.getElementById('phone').value = Utils.formatPhone(rider.phone);
+                document.getElementById('area').value = rider.area;
+                document.getElementById('vehicle').value = rider.vehicle;
+                document.getElementById('joinDate').value = Utils.formatDate(rider.joinDate);
+
+                const orders = OneWayDB.getOrdersByRider(rider.id);
+                const delivered = orders.filter(o => o.status === 'delivered');
+                const earnings = delivered.reduce((s, o) => s + (o.deliveryFee || 0), 0);
+
+                document.getElementById('riderStats').innerHTML = `
+                    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
+                        <div style="padding:16px;background:var(--bg-input);border-radius:10px;text-align:center;">
+                            <h3 style="color:var(--primary-light);font-size:1.5rem;">${rider.totalDeliveries}</h3>
+                            <p style="color:var(--text-muted);font-size:0.8rem;">إجمالي التوصيلات</p>
+                        </div>
+                        <div style="padding:16px;background:var(--bg-input);border-radius:10px;text-align:center;">
+                            <h3 style="color:#00B894;font-size:1.5rem;">${delivered.length}</h3>
+                            <p style="color:var(--text-muted);font-size:0.8rem;">تم التسليم (هنا)</p>
+                        </div>
+                        <div style="padding:16px;background:var(--bg-input);border-radius:10px;text-align:center;">
+                            <h3 style="color:var(--accent-light);font-size:1.5rem;">⭐ ${rider.rating}</h3>
+                            <p style="color:var(--text-muted);font-size:0.8rem;">التقييم</p>
+                        </div>
+                        <div style="padding:16px;background:var(--bg-input);border-radius:10px;text-align:center;">
+                            <h3 style="color:#0984E3;font-size:1.5rem;">${Utils.formatCurrency(earnings)}</h3>
+                            <p style="color:var(--text-muted);font-size:0.8rem;">الأرباح</p>
+                        </div>
+                    </div>
+                `;
+            }
+        });
+
+        function logout() { OneWayDB.logout(); window.location.href = '../index.html'; }
+    </script>
+</body>
+</html>

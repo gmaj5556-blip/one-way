@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONE WAY | طلباتي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../shared/css/variables.css">
+    <link rel="stylesheet" href="../shared/css/base.css">
+    <link rel="stylesheet" href="../shared/css/notifications.css">
+    <link rel="stylesheet" href="../admin/css/orders.css">
+</head>
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header"><div class="sidebar-logo" style="background:linear-gradient(135deg,#00CEC9,#81ECEC);">OW</div><div class="sidebar-brand"><h2>ONE WAY</h2><span>لوحة تحكم التاجر</span></div></div>
+            <nav class="sidebar-nav">
+                <div class="nav-section"><span class="nav-section-title">الرئيسية</span>
+                    <a href="dashboard.html" class="nav-link"><i class="fas fa-th-large"></i><span>لوحة التحكم</span></a>
+                    <a href="new-order.html" class="nav-link"><i class="fas fa-plus-circle"></i><span>طلب جديد</span></a>
+                    <a href="orders.html" class="nav-link active"><i class="fas fa-shopping-bag"></i><span>طلباتي</span></a>
+                    <a href="profile.html" class="nav-link"><i class="fas fa-user"></i><span>حسابي</span></a>
+                </div>
+            </nav>
+            <div class="sidebar-footer"><div class="sidebar-user"><div class="sidebar-user-avatar" style="background:linear-gradient(135deg,#00CEC9,#81ECEC);">مت</div><div class="sidebar-user-info"><h4>محمد التاجر</h4><span>تاجر</span></div><button onclick="logout()" style="background:none;color:var(--text-muted);font-size:1.1rem;"><i class="fas fa-sign-out-alt"></i></button></div></div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-right"><button class="mobile-toggle" onclick="Utils.toggleSidebar()"><i class="fas fa-bars"></i></button><div class="header-title"><h1>طلباتي</h1><span>تتبع كل طلباتك</span></div></div>
+                <div class="header-left"><div class="header-actions"><div class="notification-bell" id="notificationBell"><button class="header-btn"><i class="fas fa-bell bell-icon"></i><span class="notification-count" id="notificationCount">0</span></button><div class="notification-dropdown" id="notificationDropdown"><div class="notification-dropdown-header"><h4>🔔 الإشعارات</h4><button onclick="NotificationSystem.markAllRead()">تحديد الكل كمقروء</button></div><div class="notification-list" id="notificationList"></div></div></div></div></div>
+            </header>
+
+            <div class="page-content">
+                <div class="status-tabs" id="statusTabs">
+                    <button class="status-tab active" onclick="filterOrders('all', this)"><i class="fas fa-layer-group"></i> الكل <span class="tab-count" id="countAll">0</span></button>
+                    <button class="status-tab" onclick="filterOrders('pending', this)"><i class="fas fa-clock"></i> قيد الانتظار <span class="tab-count" id="countPending">0</span></button>
+                    <button class="status-tab" onclick="filterOrders('active', this)"><i class="fas fa-truck"></i> نشطة <span class="tab-count" id="countActive">0</span></button>
+                    <button class="status-tab" onclick="filterOrders('delivered', this)"><i class="fas fa-check-double"></i> تم التسليم <span class="tab-count" id="countDelivered">0</span></button>
+                    <button class="status-tab" onclick="filterOrders('cancelled', this)"><i class="fas fa-ban"></i> ملغي <span class="tab-count" id="countCancelled">0</span></button>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3 id="tableTitle">📦 كل طلباتي</h3>
+                        <div class="table-actions">
+                            <input type="text" class="table-search" placeholder="🔍 ابحث..." oninput="searchOrders(this.value)">
+                            <a href="new-order.html" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> طلب جديد</a>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead><tr><th>رقم الطلب</th><th>العميل</th><th>العنوان</th><th>المبلغ</th><th>المندوب</th><th>الحالة</th><th>التاريخ</th><th>إجراء</th></tr></thead>
+                            <tbody id="ordersBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../shared/js/storage.js"></script>
+    <script src="../shared/js/toast.js"></script>
+    <script src="../shared/js/sounds.js"></script>
+    <script src="../shared/js/notifications.js"></script>
+    <script src="../shared/js/utils.js"></script>
+    <script>
+        let filter = 'all';
+        let search = '';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = OneWayDB.getCurrentUser();
+            if (!user || user.role !== 'merchant') { window.location.href = '../index.html'; return; }
+            Utils.initPage('merchant');
+            loadOrders();
+        });
+
+        // Expose to window for utils.js storage event auto-refresh
+        window.refresh = loadOrders;
+
+        function loadOrders() {
+            const user = OneWayDB.getCurrentUser();
+            let orders = OneWayDB.getOrdersByMerchant(user.merchantId);
+            const activeStatuses = ['assigned', 'accepted', 'on-way', 'picked-up', 'delivering', 'approved'];
+
+            document.getElementById('countAll').textContent = orders.length;
+            document.getElementById('countPending').textContent = orders.filter(o => o.status === 'pending').length;
+            document.getElementById('countActive').textContent = orders.filter(o => activeStatuses.includes(o.status)).length;
+            document.getElementById('countDelivered').textContent = orders.filter(o => o.status === 'delivered').length;
+            document.getElementById('countCancelled').textContent = orders.filter(o => ['cancelled','rejected','failed'].includes(o.status)).length;
+
+            if (filter === 'active') orders = orders.filter(o => activeStatuses.includes(o.status));
+            else if (filter === 'cancelled') orders = orders.filter(o => ['cancelled','rejected','failed'].includes(o.status));
+            else if (filter !== 'all') orders = orders.filter(o => o.status === filter);
+
+            if (search) orders = orders.filter(o => o.id.toLowerCase().includes(search) || o.customerName.includes(search) || o.customerPhone.includes(search));
+
+            const tbody = document.getElementById('ordersBody');
+            if (orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><i class="fas fa-inbox"></i><h3>مفيش طلبات</h3></div></td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = orders.map((o, i) => `
+                <tr style="animation: fadeIn 0.3s ease ${i * 0.03}s both;">
+                    <td><strong style="color:var(--primary-light);">${o.id}</strong></td>
+                    <td>${o.customerName}</td>
+                    <td><span class="order-address" title="${o.customerAddress}">${o.customerAddress}</span></td>
+                    <td><strong>${Utils.formatCurrency(o.totalAmount)}</strong></td>
+                    <td>${o.riderName || '<span style="color:var(--text-muted);">—</span>'}</td>
+                    <td>${Utils.statusBadge(o.status)}</td>
+                    <td><span class="order-date">${Utils.timeAgo(o.createdAt)}</span></td>
+                    <td>
+                        ${o.status === 'pending' ? `<button class="btn btn-danger btn-sm" onclick="cancelOrder('${o.id}')"><i class="fas fa-times"></i> إلغاء</button>` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterOrders(f, btn) {
+            filter = f;
+            document.querySelectorAll('.status-tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            loadOrders();
+        }
+
+        function searchOrders(q) { search = q.trim().toLowerCase(); loadOrders(); }
+
+        async function cancelOrder(orderId) {
+            const confirmed = await Utils.showConfirm('إلغاء الطلب؟', 'هل أنت متأكد من إلغاء الطلب؟', 'danger');
+            if (!confirmed) return;
+            await Utils.simulateDelay(400);
+            OneWayDB.updateOrderStatus(orderId, 'cancelled');
+            NotificationSystem.push('alert', 'طلب ملغي', `التاجر ألغى الطلب ${orderId}`, 'admin');
+            Toast.warning('تم الإلغاء', 'الطلب اتلغى');
+            loadOrders();
+        }
+
+        function logout() { OneWayDB.logout(); window.location.href = '../index.html'; }
+    </script>
+</body>
+</html>
